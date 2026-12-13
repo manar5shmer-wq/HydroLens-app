@@ -320,7 +320,7 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
   String sprayBtnLabel = 'إصدار أمر ترطيب للنظارة 💧';
 
   List<SensorRecord> sensorHistory = [];
-  List> notifications = [];
+  List<dynamic> notifications = [];
 
   Future<void> _connectToGlassesBLE() async {
     try {
