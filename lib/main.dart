@@ -310,7 +310,6 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
   BluetoothCharacteristic? _writeCharacteristic;
   BluetoothCharacteristic? _notifyCharacteristic;
   StreamSubscription<ByteData>? _notifySub;
-
   Timer? _sensorTimer;
 
   int? blinkRateCount;
@@ -410,7 +409,7 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
         if (spray == 1) {
           notifications.insert(0, {
             'title': 'ترطيب تلقائي نشط',
-            'desc': 'تم تشغيل الرذاذ لحماية العين (البربشات: $blinks).',
+            'desc': 'تم تشغيل الرذاذ لحماية العين (الرمش: $blinks).',
             'time': '${DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')}',
           });
         }
@@ -522,8 +521,8 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
                 Expanded(
                   child: _buildOverviewCard(
                     cardBg,
-                    'معدل البربشة (كل 5 ث)',
-                    blinkRateCount != null ? '$blinkRateCount بربشة' : 'بانتظار النظارة...',
+                    'معدل الرمش (كل 5 ث)',
+                    blinkRateCount != null ? '$blinkRateCount رمش ' : 'بانتظار النظارة...',
                     blinkRateCount == null ? 'غير متصل' : (blinkRateCount! < 10 ? 'جفاف (ترطيب نشط)' : 'معدل طبيعي'),
                     Icons.remove_red_eye,
                     Colors.teal,
