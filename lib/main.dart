@@ -309,6 +309,7 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
   BluetoothDevice? _connectedDevice;
   BluetoothCharacteristic? _writeCharacteristic;
   BluetoothCharacteristic? _notifyCharacteristic;
+  StreamSubscription<ByteData>? _notifySub;
 
   Timer? _sensorTimer;
 
