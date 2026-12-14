@@ -308,7 +308,9 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
 
   BluetoothDevice? _connectedDevice;
   BluetoothCharacteristic? _writeCharacteristic;
-  StreamSubscription<ByteData>? _notifySub;
+  BluetoothCharacteristic? _notifyCharacteristic;
+
+  Timer? _sensorTimer;
 
   int? blinkRateCount;
   int? lightLux;
@@ -341,25 +343,57 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
       final targetService = services.firstWhere((s) => s.uuid.toLowerCase() == serviceUuid);
       final characteristics = await targetService.getCharacteristics();
 
-      final notifyChar = characteristics.firstWhere((c) => c.uuid.toLowerCase() == notifyCharUuid);
-      _writeCharacteristic = characteristics.firstWhere((c) => c.uuid.toLowerCase() == writeCharUuid);
+      _notifyCharacteristic = characteristics.firstWhere(
+            (c) => c.uuid.toLowerCase() == notifyCharUuid,
+      );
 
-      await notifyChar.startNotifications();
-      _notifySub = notifyChar.value.listen((byteData) {
-        final jsonStr = utf8.decode(byteData.buffer.asUint8List());
-        _handleIncomingBLEData(jsonStr);
-      });
+      _writeCharacteristic = characteristics.firstWhere(
+            (c) => c.uuid.toLowerCase() == writeCharUuid,
+      );
 
       setState(() {
         _connectedDevice = device;
         isBluetoothConnected = true;
       });
+      _startSensorPolling();
       _showSnackBar('تم ربط النظارة (${device.name ?? widget.glassesId}) بنجاح! 🟢');
     } catch (e) {
       _showSnackBar('فشل الاتصال بالبلوتوث: تأكد من تشغيل النظارة والبلوتوث.');
     }
   }
 
+  void _startSensorPolling() {
+    _sensorTimer?.cancel();
+
+    _sensorTimer = Timer.periodic(
+      const Duration(seconds: 5),
+          (timer) async {
+        if (_notifyCharacteristic != null) {
+          try {
+            final value = await _notifyCharacteristic!.readValue();
+
+            final jsonStr = utf8.decode(
+              value.buffer.asUint8List(
+                value.offsetInBytes,
+                value.lengthInBytes,
+              ),
+            );
+
+            final data = jsonDecode(jsonStr);
+
+            if (!mounted) return;
+
+            setState(() {
+              blinkRateCount = data['b'] ?? data['blinks'] ?? 0;
+              lightLux = data['l'] ?? data['lux'] ?? 0;
+            });
+          } catch (e) {
+            debugPrint('Sensor Error: $e');
+          }
+        }
+      },
+    );
+  }
   void _handleIncomingBLEData(String jsonStr) {
     try {
       final data = jsonDecode(jsonStr);
