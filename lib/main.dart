@@ -521,8 +521,8 @@ class _HydroLensMainControllerState extends State<HydroLensMainController> {
                 Expanded(
                   child: _buildOverviewCard(
                     cardBg,
-                    'معدل الرمش (كل 5 ث)',
-                    blinkRateCount != null ? '$blinkRateCount رمش ' : 'بانتظار النظارة...',
+                    'معدل الرمشات (كل 3 ثوانٍ)',
+                    blinkRateCount != null ? '$blinkRateCount رمشات ' : 'بانتظار النظارة...',
                     blinkRateCount == null ? 'غير متصل' : (blinkRateCount! < 10 ? 'جفاف (ترطيب نشط)' : 'معدل طبيعي'),
                     Icons.remove_red_eye,
                     Colors.teal,
